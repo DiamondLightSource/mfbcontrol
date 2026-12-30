@@ -23,7 +23,7 @@ license.file = "LICENSE"
 readme = "README.md"
 requires-python = ">=3.10"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "copier",
     "pipdeptree",
@@ -54,15 +54,21 @@ version_file = "src/mfbcontrol/_version.py"
 typeCheckingMode = "standard"
 reportMissingImports = false # Ignore missing stubs in imported modules
 
-[tool.pytest.ini_options]
+[tool.pytest]
 # Run pytest with all our checkers, and don't spam us with massive tracebacks on error
-addopts = """
-    --tb=native -vv
-    """
+addopts = [
+    "--tb=native",
+    "-vv",
+]
 # https://iscinumpy.gitlab.io/post/bound-version-constraints/#watch-for-warnings
-filterwarnings = "error"
+filterwarnings = ["error"]
 # Doctest python code in docs, python code in src docstrings, test functions in tests
-testpaths = "docs src tests"
+testpaths = [
+    "docs",
+    "src",
+    "tests",
+]
+asyncio_default_fixture_loop_scope="function"
 
 [tool.coverage.run]
 data_file = "/tmp/mfbcontrol.coverage"
