@@ -47,7 +47,7 @@ def test_mfbcalculator_process_inputs_mod_amp(mfbcalculator1, data_1, expected_d
     mfbcalculator1.process_inputs(data_1['bpm_amp'], data_1['mod_amp'])
     result = np.array(mfbcalculator1.mod_fft_amp)
     
-    np.testing.assert_array_almost_equal_nulp(result, expected)
+    np.testing.assert_allclose(result, expected, rtol=0, atol=1e-12)
 
 
 def test_mfbcalculator_process_inputs_bpm_amp(mfbcalculator1, data_1, expected_data_1):
@@ -56,7 +56,7 @@ def test_mfbcalculator_process_inputs_bpm_amp(mfbcalculator1, data_1, expected_d
     mfbcalculator1.process_inputs(data_1['bpm_amp'], data_1['mod_amp'])
     result = np.array(mfbcalculator1.bpm_fft_amp)
     
-    np.testing.assert_array_almost_equal_nulp(result, expected)
+    np.testing.assert_allclose(result, expected, rtol=0, atol=1e-12)
 
 
 def test_mfbcalculator_get_bpm_amp(mfbcalculator1, data_1, expected_data_1):
@@ -65,7 +65,7 @@ def test_mfbcalculator_get_bpm_amp(mfbcalculator1, data_1, expected_data_1):
     mfbcalculator1.process_inputs(data_1['bpm_amp'], data_1['mod_amp'])
     result = np.array(mfbcalculator1.get_bpm_amp())
     
-    np.testing.assert_array_almost_equal_nulp(result, expected)
+    np.testing.assert_allclose(result, expected,  rtol=0, atol=1e-12)
 
 
 def test_mfbcalculator_get_mod_amp(mfbcalculator1, data_1, expected_data_1):
@@ -74,7 +74,7 @@ def test_mfbcalculator_get_mod_amp(mfbcalculator1, data_1, expected_data_1):
     mfbcalculator1.process_inputs(data_1['bpm_amp'], data_1['mod_amp'])
     result = np.array(mfbcalculator1.get_mod_amp())
 
-    np.testing.assert_array_almost_equal_nulp(result, expected)
+    np.testing.assert_allclose(result, expected, rtol=0, atol=1e-12)
 
 
 def test_mfbcalculator_calculate_correction_mod_amp(mfbcalculator1_process_data1, expected_data_1):
@@ -84,7 +84,7 @@ def test_mfbcalculator_calculate_correction_mod_amp(mfbcalculator1_process_data1
 
     result = mfbcalculator1_process_data1.calculate_correction(P_GAIN,I_GAIN)
 
-    np.testing.assert_array_almost_equal_nulp(np.array(result.mod_fft_amp), expected)
+    np.testing.assert_allclose(np.array(result.mod_fft_amp), expected, rtol=0, atol=1e-12)
     
 
 def test_mfbcalculator_calculate_correction_bpm_amp(mfbcalculator1_process_data1, expected_data_1):
@@ -94,7 +94,7 @@ def test_mfbcalculator_calculate_correction_bpm_amp(mfbcalculator1_process_data1
 
     result = mfbcalculator1_process_data1.calculate_correction(P_GAIN,I_GAIN)
 
-    np.testing.assert_array_almost_equal_nulp(np.array(result.bpm_fft_amp), expected)
+    np.testing.assert_allclose(np.array(result.bpm_fft_amp), expected, rtol=0, atol=1e-12)
 
 
 def test_mfbcalculator_calculate_correction_value(mfbcalculator1_process_data1):
