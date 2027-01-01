@@ -10,4 +10,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Set up a virtual environment and put it in PATH
 RUN python -m venv /venv
+RUN venv/bin/pip install --upgrade pip
 ENV PATH=/venv/bin:$PATH
