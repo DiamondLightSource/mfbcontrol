@@ -1,17 +1,12 @@
 #!/usr/bin/env python
-import asyncio
 import logging
-import numpy as np
-
 from dataclasses import dataclass
-from enum import Enum, auto
+
+import numpy as np
 from numpy.typing import ArrayLike
-from typing import Optional
 from scipy import fft
-from scipy._lib.uarray import set_state
 
 from mfbcontrol.util import max_value
-from mfbcontrol.panda import MFBPandaManager
 
 log = logging.getLogger(__name__)
 
@@ -33,17 +28,22 @@ def normalise_phase(phase: float) -> float:
 
     return phase
 
-class MfbCalculator(object):
+
+class MfbCalculator:
     control_period = None
     max_integral = None
-    
+
     integral = 0
     bpm_fft = None
     mod_fft = None
     bpm_fft_amp = []
     mod_fft_amp = []
 
-    def __init__(self, control_period, max_integral,):
+    def __init__(
+        self,
+        control_period,
+        max_integral,
+    ):
         self.control_period = control_period
         self.max_integral = max_integral
 
@@ -58,15 +58,15 @@ class MfbCalculator(object):
 
     def get_bpm_amp(self):
         return self.bpm_fft_amp
-    
+
     def get_mod_amp(self):
         return self.mod_fft_amp
 
     def calculate_correction(self, gain_p: int, gain_i: int):
         # skip DC and beyond Nyquist
-        k = np.argmax(self.mod_fft_amp[2:len(self.mod_fft_amp) // 2]) + 2
-        fb_k = np.argmax(self.bpm_fft_amp[2:len(self.bpm_fft_amp) // 2]) + 2
-        expected_fb_k = np.argmax(self.bpm_fft_amp[k - 1:k + 2]) + k - 1
+        k = np.argmax(self.mod_fft_amp[2 : len(self.mod_fft_amp) // 2]) + 2
+        fb_k = np.argmax(self.bpm_fft_amp[2 : len(self.bpm_fft_amp) // 2]) + 2
+        expected_fb_k = np.argmax(self.bpm_fft_amp[k - 1 : k + 2]) + k - 1
         bpm_amp = self.bpm_fft_amp[expected_fb_k]
         bpm_phase = np.angle(self.bpm_fft)[expected_fb_k]
         max_bpm_amp = self.bpm_fft_amp[fb_k]
@@ -80,17 +80,31 @@ class MfbCalculator(object):
         correction = gain_p * error + gain_i * self.integral
 
         log.debug(
-            'Calculation: value = %f, k = %d, fb_k = %d, expected_fb_k = %d '
-            'bpm_phase = %f, mod_phase = %f, phase_diff = %f, '
-            'gain_p = %f, gain_i = %f, bpm_amp = %f, max_bpm_amp = %f,'
-            'mod_amp = %f, integral = %f, unlimited_integral=%f',
-            correction, k, fb_k, expected_fb_k, bpm_phase, mod_phase, phase_diff, gain_p, gain_i,
-            bpm_amp, max_bpm_amp, mod_amp, self.integral, unlimited_integral)
-        
+            "Calculation: value = %f, k = %d, fb_k = %d, expected_fb_k = %d "
+            "bpm_phase = %f, mod_phase = %f, phase_diff = %f, "
+            "gain_p = %f, gain_i = %f, bpm_amp = %f, max_bpm_amp = %f,"
+            "mod_amp = %f, integral = %f, unlimited_integral=%f",
+            correction,
+            k,
+            fb_k,
+            expected_fb_k,
+            bpm_phase,
+            mod_phase,
+            phase_diff,
+            gain_p,
+            gain_i,
+            bpm_amp,
+            max_bpm_amp,
+            mod_amp,
+            self.integral,
+            unlimited_integral,
+        )
+
         return CorrectionResult(correction, int(k), self.bpm_fft_amp, self.mod_fft_amp)
 
 
-def create_modulation_signal(mod_freq: int, mod_amp: float, samp_freq: int,
-                             duration: float = 1) -> ArrayLike:
+def create_modulation_signal(
+    mod_freq: int, mod_amp: float, samp_freq: int, duration: float = 1
+) -> ArrayLike:
     t = np.linspace(0, duration, samp_freq)
     return np.cos(mod_freq * 2 * np.pi * t) * mod_amp
