@@ -29,7 +29,7 @@ dev = [
     "pipdeptree",
     "pre-commit",
     "pyright",
-    "pytest",
+    "pytest>=9",
     "pytest-asyncio",
     "pytest-cov",
     "ruff",
