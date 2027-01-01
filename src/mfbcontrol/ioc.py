@@ -3,8 +3,12 @@
 import argparse
 import asyncio
 import logging
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from softioc.pythonSoftIoc import RecordWrapper
 
 from mfbcontrol import __version__
 from mfbcontrol.mfb import MfbCalculator, create_modulation_signal
@@ -52,7 +56,7 @@ def parse_args() -> argparse.Namespace:
         help="Minimum signal level to apply correction",
     )
     parser.add_argument(
-        "--max-integral", type=float, help="Maximum accumulated integral"
+        "--max-integral", type=float, default=1.0, help="Maximum accumulated integral"
     )
     parser.add_argument(
         "--max-dac-level", type=float, default=9.9, help="Maximum dac level"
@@ -87,19 +91,19 @@ def main():
     t_control = 1 / args.control_freq
     n_samples = round(args.samp_freq / args.control_freq)
     max_integral = args.max_integral
-    mfb_freq_pv = None
-    mfb_amp_pv = None
+    mfb_freq_pv: RecordWrapper
+    mfb_amp_pv: RecordWrapper
     PV_PREFIX = args.pv_prefix
 
-    async def configure_modulation_signal(freq, amp):
+    async def configure_modulation_signal(freq, amp) -> None:
         mod_signal = create_modulation_signal(freq, amp, args.samp_freq, t_control)
         await panda_manager.configure(mod_signal, args.samp_freq)
 
-    async def set_modulation_freq(freq):
+    async def set_modulation_freq(freq) -> None:
         await configure_modulation_signal(freq, mfb_amp_pv.get())
         log.debug(f"Modulation frequency set to {freq}Hz")
 
-    async def set_modulation_amp(amp):
+    async def set_modulation_amp(amp) -> None:
         await configure_modulation_signal(mfb_freq_pv.get(), amp)
         log.debug(f"Modulation amplitude set to {amp}V")
 

@@ -3,7 +3,7 @@ import logging
 from dataclasses import dataclass
 
 import numpy as np
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 from scipy import fft
 
 from mfbcontrol.util import max_value
@@ -31,11 +31,11 @@ def normalise_phase(phase: float) -> float:
 
 class MfbCalculator:
     control_period = None
-    max_integral = None
+    max_integral: float
 
     integral = 0
-    bpm_fft = None
-    mod_fft = None
+    bpm_fft: NDArray[np.complexfloating]
+    mod_fft: NDArray[np.complexfloating]
     bpm_fft_amp = []
     mod_fft_amp = []
 
@@ -50,9 +50,10 @@ class MfbCalculator:
     def reset_integral(self):
         self.integral = 0
 
-    def process_inputs(self, bpm_data: ArrayLike, mod_data: ArrayLike):
-        self.bpm_fft = fft.fft(bpm_data)
-        self.mod_fft = fft.fft(mod_data)
+    def process_inputs(self, bpm_data: NDArray, mod_data: NDArray):
+        # scipy.fft is un-annotated, so coerce to an NDArray
+        self.bpm_fft = np.asarray(fft.fft(bpm_data))
+        self.mod_fft = np.asarray(fft.fft(mod_data))
         self.bpm_fft_amp = np.absolute(self.bpm_fft) * 2 / len(bpm_data)
         self.mod_fft_amp = np.absolute(self.mod_fft) * 2 / len(mod_data)
 
@@ -105,6 +106,6 @@ class MfbCalculator:
 
 def create_modulation_signal(
     mod_freq: int, mod_amp: float, samp_freq: int, duration: float = 1
-) -> ArrayLike:
+) -> NDArray[np.float64]:
     t = np.linspace(0, duration, samp_freq)
     return np.cos(mod_freq * 2 * np.pi * t) * mod_amp

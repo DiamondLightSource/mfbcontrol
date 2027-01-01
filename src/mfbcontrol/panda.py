@@ -2,9 +2,9 @@ import logging
 from pathlib import Path
 
 import numpy as np
-from numpy.typing import ArrayLike
+from numpy.typing import NDArray
 from pandablocks.asyncio import AsyncioClient
-from pandablocks.commands import Arm, Get, Put, SetState
+from pandablocks.commands import Arm, Get, GetLine, Put, SetState
 from pandablocks.responses import FrameData, ReadyData
 
 from mfbcontrol.util import limit_value
@@ -25,10 +25,10 @@ def from_dac_units(val: int) -> float:
 
 
 class MFBPandaManager:
-    def __init__(self, host: str, client: AsyncioClient = None):
+    def __init__(self, host: str):
         self.host = host
         self.connected = False
-        self.client = client
+        self.client: AsyncioClient
         self.dac_value = 0
         self.log = logging.getLogger(__name__)
         self.mod_enabled = False
@@ -54,7 +54,7 @@ class MFBPandaManager:
             await self.client.connect()
             self.connected = True
 
-    async def configure(self, mod_wave: ArrayLike, samp_freq: int):
+    async def configure(self, mod_wave: NDArray[np.float64], samp_freq: int):
         await self.set_modulation_wave(mod_wave)
         await self.set_trigger_period(1 / samp_freq)
         await self.load_state(str(Path(__file__).parent / "panda_mfb.sav"))
@@ -66,7 +66,7 @@ class MFBPandaManager:
         return self.mod_enabled
 
     async def get_dac_raw_value(self):
-        return int(await self.client.send(Get("COUNTER1.OUT")))
+        return int(await self.client.send(GetLine("COUNTER1.OUT")))
 
     async def get_dac_value(self):
         return from_dac_units(await self.get_dac_raw_value())
@@ -83,7 +83,7 @@ class MFBPandaManager:
         elif self.dac_value < DAC_MIN:
             self.dac_value = DAC_MIN
 
-        await self.client.send(Put("COUNTER1.SET", self.dac_value))
+        await self.client.send(Put("COUNTER1.SET", str(self.dac_value)))
 
     async def adjust_dac(self, diff: float):
         self.dac_value += int(to_dac_units(diff))
@@ -97,14 +97,14 @@ class MFBPandaManager:
             self.dac_value = DAC_MIN
 
         self.log.debug("Setting DAC value to %d", self.dac_value)
-        await self.client.send(Put("COUNTER1.SET", self.dac_value))
+        await self.client.send(Put("COUNTER1.SET", str(self.dac_value)))
 
     async def close(self):
         if self.connected:
             await self.client.close()
             self.connected = False
 
-    async def set_modulation_wave(self, wave: ArrayLike):
+    async def set_modulation_wave(self, wave: NDArray[np.float64]):
         await self.client.send(
             Put("PGEN1.TABLE", [str(int(np.round(to_dac_units(i)))) for i in wave])
         )
@@ -114,7 +114,7 @@ class MFBPandaManager:
         await self.client.send(Put("PGEN1.ENABLE", "PCAP.ACTIVE" if enable else "ZERO"))
 
     async def set_trigger_period(self, period: float):
-        await self.client.send(Put("CLOCK1.PERIOD", period))
+        await self.client.send(Put("CLOCK1.PERIOD", str(period)))
 
     async def arm_if_needed(self):
         if (await self.client.send(Get("PCAP.ACTIVE"))) == "0":

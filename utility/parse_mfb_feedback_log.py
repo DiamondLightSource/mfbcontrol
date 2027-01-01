@@ -90,7 +90,7 @@ class MfbLogProcessor:
 
     def _parse_control_line(self, line) -> ControlDebugData:
         values = ControlDebugData(
-            None, None, None, None, None, None, None, None, None, None, None, None, None
+            0.0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
         )
         for field in self.control_line_fields:
             match = re.search(field + self._PATTERN_SUFFIX, line)
@@ -102,17 +102,21 @@ class MfbLogProcessor:
         return values
 
     def _parse_ioc_line(self, line) -> CorrectionDebugData:
-        values = CorrectionDebugData(None, None)
+        values = CorrectionDebugData(0.0, 0.0)
         for field in self.ioc_line_fields:
             match = re.search(field + self._PATTERN_SUFFIX, line)
-            setattr(
-                values, str.lower(field), float(match[1])
-            )  # Assumed that fields are lower case
+            if match is not None:
+                setattr(
+                    values, str.lower(field), float(match[1])
+                )  # Assumed that fields are lower case
         return values
 
     def _parse_panda_line(self, line) -> int:
         match = re.search(r"DAC value to (-?[0-9]\w+)", line)
-        return int(match[1])
+        if match is not None:
+            return int(match[1])
+        else:
+            return 0
 
     def _process_one_loops_logs(self, lines: list[str]) -> MfbDebugData:
         LINES_PER_LOOP = 3
@@ -159,7 +163,7 @@ class MfbLogProcessor:
                 line = log.readline()
                 cnt += 1
 
-    def get_unique_categories(self) -> list[str]:
+    def get_unique_categories(self) -> set[str]:
         categories = [c[0] for c in self.log_entries]  # Get all category ids
 
         categories_set = set(categories)
