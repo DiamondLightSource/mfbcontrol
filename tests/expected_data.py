@@ -1,4 +1,5 @@
-# These values were calculated using the version of mfbcontrol tested at I15 with only proportional control.
+# These values were calculated using the version of mfbcontrol tested at I15 with
+# only proportional control.
 
 calc_pv_data_1 = {
     "mod_fft_amp": [

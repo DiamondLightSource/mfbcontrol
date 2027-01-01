@@ -94,7 +94,7 @@ class MfbLogProcessor:
         )
         for field in self.control_line_fields:
             match = re.search(field + self._PATTERN_SUFFIX, line)
-            if match != None:
+            if match is not None:
                 setattr(
                     values, str.lower(field), float(match[1])
                 )  # Assumed that fields are lower case
@@ -143,7 +143,8 @@ class MfbLogProcessor:
             cnt = 1
             while line != "":
                 if self._is_mfb_line(line):
-                    # Order is assumed so this could get out of order TODO add defensive handling
+                    # Order is assumed so this could get out of order
+                    # TODO add defensive handling
                     control_line = line
                     ioc_line = log.readline()
                     cnt += 1
@@ -185,7 +186,8 @@ class MfbLogProcessor:
 
         # print(str(correction))
         print(
-            f"Displaying {len(bpm_amp)} data points of {category} from file {self._file}"
+            f"Displaying {len(bpm_amp)} data points of {category} from "
+            f"file {self._file}"
         )
 
         dac = [value.pandaDac for value in category_values]
