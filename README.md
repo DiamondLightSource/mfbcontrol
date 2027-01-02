@@ -25,12 +25,12 @@ Releases        | <https://github.com/DiamondLightSource/mfbcontrol/releases>
 
 # Quickstart
 
-The following command starts an IOC in which the initial gain is -0.3, the
+The following command starts an IOC in which the initial P gain is -0.3, the
 threshold of the beam intensity to start controlling is 0.5 and the modulation
 signal generated is a cosine wave with frequency 121Hz and amplitude 0.07V.
 
 ```
-mfbcontrol-ioc PV-PREFIX panda-host --control-gain -0.3 --min-sig 0.5 --mod-freq 121 --mod-amp 0.07
+mfbcontrol-ioc PV-PREFIX panda-host --control-gain-p -0.3 --min-sig 0.5 --mod-freq 121 --mod-amp 0.07
 ```
 
 # PVs provided

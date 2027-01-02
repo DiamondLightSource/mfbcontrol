@@ -18,7 +18,9 @@ log = logging.getLogger(__name__)
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter
+    )
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("pv_prefix")
     parser.add_argument("panda_host")
@@ -35,10 +37,16 @@ def parse_args() -> argparse.Namespace:
         help="Amplitude of the generated modulation signal",
     )
     parser.add_argument(
-        "--samp-freq", type=int, default=4961, help="Sampling frequency"
+        "--samp-freq",
+        type=int,
+        default=4961,
+        help="Sampling frequency",
     )
     parser.add_argument(
-        "--control-freq", type=int, default=1, help="Control loop frequency"
+        "--control-freq",
+        type=int,
+        default=1,
+        help="Control loop frequency",
     )
     parser.add_argument(
         "--control-gain-p",
@@ -47,7 +55,10 @@ def parse_args() -> argparse.Namespace:
         help="P Gain applied to correction",
     )
     parser.add_argument(
-        "--control-gain-i", type=float, default=0, help="I Gain applied to correction"
+        "--control-gain-i",
+        type=float,
+        default=0.0,
+        help="I Gain applied to correction",
     )
     parser.add_argument(
         "--min-sig",
@@ -56,13 +67,22 @@ def parse_args() -> argparse.Namespace:
         help="Minimum signal level to apply correction",
     )
     parser.add_argument(
-        "--max-integral", type=float, default=1.0, help="Maximum accumulated integral"
+        "--max-integral",
+        type=float,
+        default=1.0,
+        help="Maximum accumulated integral",
     )
     parser.add_argument(
-        "--max-dac-level", type=float, default=9.9, help="Maximum dac level"
+        "--max-dac-level",
+        type=float,
+        default=9.9,
+        help="Maximum dac level",
     )
     parser.add_argument(
-        "--min-dac-level", type=float, default=0.1, help="Minimum dac level"
+        "--min-dac-level",
+        type=float,
+        default=0.1,
+        help="Minimum dac level",
     )
     parser.add_argument(
         "--log-level",
